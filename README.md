@@ -5,7 +5,7 @@ Achievement package for Ballsdex version 3. Version has been fixed by kot. Kot i
 
 ## Installation
 
-Add the following into your `config/extra.toml` file.
+Add the following into your `config/extra.toml` file. If one does not exist, create one.
 
 ```toml
 [[ballsdex.packages]]
@@ -14,3 +14,14 @@ path = "achievements"
 enabled = true
 ```
 
+```Example of Multiple Packages:
+[[ballsdex.packages]]
+location = "https://example.com"
+path = "path name"
+enabled = true
+
+[[ballsdex.packages]]
+location = "https://example.com"
+path = "path name"
+enabled = true
+```
