@@ -14,7 +14,8 @@ path = "achievements"
 enabled = true
 ```
 
-```Example of Multiple Packages:
+### Example of Multiple Packages:
+```
 [[ballsdex.packages]]
 location = "https://example.com"
 path = "path name"
