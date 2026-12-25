@@ -27,9 +27,10 @@ class Achievement(commands.GroupCog):
         self.bot = bot
 
     @app_commands.command()
-    async def list(self, interaction: discord.Interaction):
+    @app_commands.describe(ephemeral="Whether only you can see the response (defaults to True)")
+    async def list(self, interaction: discord.Interaction, ephemeral: bool = True):
         """List all available achievements."""
-        await interaction.response.defer(ephemeral=True)
+        await interaction.response.defer(ephemeral=ephemeral)
 
         achievements = [
             achievement async for achievement in AchievementModel.objects.filter(enable=True)
@@ -43,7 +44,7 @@ class Achievement(commands.GroupCog):
         if not achievements:
             await interaction.followup.send(
                 "There are no achievements currently registered in the admin panel.",
-                ephemeral=True,
+                ephemeral=ephemeral,
             )
             return
 
@@ -77,16 +78,21 @@ class Achievement(commands.GroupCog):
             ItemFormatter(container, position=2),
         )
         await menu.init()
-        await interaction.followup.send(view=view, ephemeral=True)
+        await interaction.followup.send(view=view, ephemeral=ephemeral)
 
     @app_commands.command()
+    @app_commands.describe(
+        achievement="The achievement you want to claim",
+        ephemeral="Whether only you can see the response (defaults to True)",
+    )
     async def claim(
         self,
         interaction: discord.Interaction,
         achievement: AchievementEnabledTransform,
+        ephemeral: bool = True,
     ):
         """Claim an achievement when its requirements are met."""
-        await interaction.response.defer(ephemeral=True)
+        await interaction.response.defer(ephemeral=ephemeral)
         player, _ = await Player.objects.aget_or_create(discord_id=interaction.user.id)
 
         if await PlayerAchievement.objects.filter(
@@ -94,7 +100,7 @@ class Achievement(commands.GroupCog):
         ).aexists():
             await interaction.followup.send(
                 f"You already claimed the achievement **{achievement.name}**!",
-                ephemeral=True,
+                ephemeral=ephemeral,
             )
             return
 
@@ -128,7 +134,7 @@ class Achievement(commands.GroupCog):
                 await interaction.followup.send(
                     f"You need {achievement.required_quantity} of these specials{note}: "
                     f"{special_names}. You have {special_count}.",
-                    ephemeral=True,
+                    ephemeral=ephemeral,
                 )
                 return
 
@@ -145,7 +151,7 @@ class Achievement(commands.GroupCog):
                     countries = ", ".join(ball.country for ball in missing_balls)
                     await interaction.followup.send(
                         f"Missing required countryballs{note}: {countries}",
-                        ephemeral=True,
+                        ephemeral=ephemeral,
                     )
                     return
             else:
@@ -172,7 +178,7 @@ class Achievement(commands.GroupCog):
                         f"Missing required countryballs{note}: "
                         f"{', '.join(ball.country for ball in missing_balls)} "
                         f"with any of [{special_names}]",
-                        ephemeral=True,
+                        ephemeral=ephemeral,
                     )
                     return
 
@@ -193,12 +199,12 @@ class Achievement(commands.GroupCog):
         except Exception:
             await interaction.followup.send(
                 "The achievement could not be claimed because its reward could not be created.",
-                ephemeral=True,
+                ephemeral=ephemeral,
             )
             return
 
         await PlayerAchievement.objects.acreate(player=player, achievement=achievement)
         await interaction.followup.send(
             f"🎉 Congratulations, you claimed **{achievement.name}**!",
-            ephemeral=True,
+            ephemeral=ephemeral,
         )
