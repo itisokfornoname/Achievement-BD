@@ -11,3 +11,6 @@ authors = [
 Repository = "https://github.com/seiftheman/ballsdex-achievements"
 Documentation = "https://github.com/seiftheman/ballsdex-achievements#readme"
 Issues = "https://github.com/seiftheman/ballsdex-achievements/issues"
+
+[tool.setuptools.packages.find]
+include = ["achievements*"]
